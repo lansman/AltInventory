@@ -50,6 +50,8 @@ Click the magnifier in your bags' search box or the Alt Inventory button on the 
 
 Beside the profession window, the reagent finder lists who else holds the materials for the recipe or order on screen (`/altinv reagents` turns it off and on). Shift-drag a panel by its title to move the whole column, and Shift-right-click it to put it back; the spot is remembered.
 
+Hover the gold, silver or copper display at the bottom of the backpack to see every character's money, with a class icon and class-coloured name. The minimap button shows the same detailed amounts. Right-click that button, or use `/altinv options`, to show or hide the backpack tooltip and choose gold only, gold and silver, or all three denominations. Both tooltips show all three by default. Other characters' balances are their last saved amounts; log in on an alt to refresh it.
+
 ## How it works
 
 The game only exposes the currently logged-in character's inventory, so:
@@ -76,6 +78,7 @@ Mail with items or gold that expires within 3 days gets a warning when you log i
 - `/altinv gold`, your gold over time.
 - `/altinv remove Name` (or `Name-Realm`), forget a deleted, renamed or transferred character.
 - `/altinv minimap`, show or hide the minimap button.
+- `/altinv options`, configure the backpack money tooltip and amount detail.
 - `/altinv mail`, list mail with items or gold expiring in the next 3 days. `/altinv mailwarn` turns the login warning off or on.
 - `/altinv lumber`, open the Lumber watch list (Retail): every lumber type and Essence of Lumber on every character.
 - `/altinv reagents`, turn the reagent finder off or on.

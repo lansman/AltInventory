@@ -470,12 +470,31 @@ function ns.GoldText(copper)
     return text .. "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t"
 end
 
+-- Tooltip-only amount. Keep GoldText compact for cards, charts and columns.
+-- precision: 1 = gold, 2 = gold/silver, 3 = gold/silver/copper.
+function ns.MoneyText(copper, precision)
+    copper = math.max(0, math.floor(tonumber(copper) or 0))
+    precision = tonumber(precision) or 3
+    local gold = math.floor(copper / 10000)
+    local silver = math.floor(copper / 100) % 100
+    local bronze = copper % 100
+    local goldText = BreakUpLargeNumbers and BreakUpLargeNumbers(gold) or tostring(gold)
+    local result = goldText .. "|TInterface\\MoneyFrame\\UI-GoldIcon:13:13:2:0|t"
+    if precision >= 2 then
+        result = result .. " " .. silver .. "|TInterface\\MoneyFrame\\UI-SilverIcon:13:13:2:0|t"
+    end
+    if precision >= 3 then
+        result = result .. " " .. bronze .. "|TInterface\\MoneyFrame\\UI-CopperIcon:13:13:2:0|t"
+    end
+    return result
+end
+
 -- Characters with gold, most first, the total, and the Warband Bank's.
 function ns.GoldList()
     local list, total = {}, 0
     for key, data in pairs(AltInventoryDB and AltInventoryDB.chars or {}) do
         if data.money then
-            list[#list + 1] = { key = key, name = ns.ClassName(key, data.class), money = data.money }
+            list[#list + 1] = { key = key, name = ns.ClassName(key, data.class), class = data.class, money = data.money }
             total = total + data.money
         end
     end
