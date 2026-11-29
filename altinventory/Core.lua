@@ -135,7 +135,8 @@ local charKey
 function ns.GetCharKey()
     if charKey then return charKey end
     local name = PlayerName()
-    local realm = GetNormalizedRealmName() or (GetRealmName() or ""):gsub("[%s%-]", "")
+    local realm = GetNormalizedRealmName()
+    if not realm or realm == "" then realm = (GetRealmName() or ""):gsub("[%s%-]", "") end
     if not name or realm == "" then return nil end
     charKey = name .. "-" .. realm
     return charKey
@@ -180,6 +181,7 @@ end
 
 local function GetCharData()
     local key = ns.GetCharKey()
+    if not key then return nil end
     local guid = UnitGUID("player")
     DropOldNames(key, guid)
     local data = AltInventoryDB.chars[key]
@@ -208,6 +210,7 @@ end
 
 function ns.ScanBags()
     local data = GetCharData()
+    if not data then return end
     wipe(data.bags)
     for _, bagID in ipairs(BAGS) do
         ScanContainer(bagID, data.bags)
@@ -218,6 +221,7 @@ end
 -- the tooltip can say how old a bank count is.
 function ns.ScanBank()
     local data = GetCharData()
+    if not data then return end
     wipe(data.bank)
     for _, bagID in ipairs(BANK_BAGS) do
         ScanContainer(bagID, data.bank)
@@ -247,6 +251,7 @@ end
 function ns.ScanMail()
     if not GetInboxNumItems or not GetInboxItem then return end
     local data = GetCharData()
+    if not data then return end
     wipe(data.mail)
     local expiry, itemExpiry = {}, {}
     local now = time()
@@ -317,7 +322,8 @@ end
 -- ---------------------------------------------------------------------
 
 function ns.ScanMoney()
-    GetCharData().money = GetMoney()
+    local data = GetCharData()
+    if data then data.money = GetMoney() end
 end
 
 -- The Warband Bank's gold can be read without the bank open.
@@ -371,6 +377,7 @@ end
 -- for the scan and closed again after; left alone while the currency tab
 -- is up, so it doesn't jump about under the mouse.
 function ns.ScanCurrencies()
+    if not ns.GetCharKey() then return end
     local C = CurrencyAPI()
     if not C then return end
     local opened = {}

@@ -232,9 +232,25 @@ local function QueueCurrencyScan()
     end)
 end
 
+-- Player/realm identity may arrive after login. Avoid writing under a nil or
+-- guessed key; retry briefly so the initial scans still happen once it is known.
+local function RetryInitialCharacter(attempt)
+    if ns.GetCharKey() then
+        ns.ScanBags()
+        ns.ScanMoney()
+        ns.NoteSeen()
+        ns.Characters.ScanAll()
+        ns.Played:Note()
+        QueueCurrencyScan()
+        ns.SearchWindow:QueueRefresh()
+    elseif attempt < 15 then
+        C_Timer.After(2, function() RetryInitialCharacter(attempt + 1) end)
+    end
+end
 frame:SetScript("OnEvent", function(_, event, ...)
     if event == "PLAYER_LOGIN" then
         ns.InitDB()
+        if not ns.GetCharKey() then C_Timer.After(2, function() RetryInitialCharacter(1) end) end
         ns.ScanBags()
         ns.TidyNames()
         ns.NoteSeen()
