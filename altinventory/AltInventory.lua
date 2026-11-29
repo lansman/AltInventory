@@ -206,6 +206,8 @@ SlashCmdList.ALTINVENTORY = function(msg)
         else
             Print("Minimap button hidden. The addon list button on the minimap still opens the search, or type /altinv minimap to bring it back.")
         end
+    elseif cmd == "options" or cmd == "settings" then
+        ns.MinimapButton:OpenSettings()
     elseif cmd == "" or cmd == "scan" or cmd == "list" then
         ns.ScanBags()
         ns.ScanMoney()
@@ -231,6 +233,8 @@ SlashCmdList.ALTINVENTORY = function(msg)
         Print("/altinv mailwarn - turn the expiring mail warning on login off or on")
         Print("/altinv reagents - turn the reagent finder off or on")
         Print("/altinv minimap - show or hide the minimap button")
+        Print(GetLocale() == "ruRU" and "/altinv options: настройка подсказок о деньгах"
+            or "/altinv options - money tooltip settings")
         Print("/altinv debug - what the addon sees, to paste into a bug report")
     end
 end
@@ -297,6 +301,7 @@ frame:SetScript("OnEvent", function(_, event, ...)
         Try("last played", ns.NoteSeen)
         Try("bag button", ns.SearchWindow.AddBagButton, ns.SearchWindow)
         Try("minimap button", ns.MinimapButton.Create, ns.MinimapButton)
+        Try("money tooltip", ns.MinimapButton.InitMoneyTooltip, ns.MinimapButton)
         Try("gold", ns.ScanMoney)
         Try("warband gold", ns.ScanWarbandMoney)
         Try("reagent finder", ns.ReagentFinder.Init, ns.ReagentFinder)
