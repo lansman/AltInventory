@@ -8,7 +8,7 @@ RAID_CLASS_COLORS = {
 AltInventoryDB = {
     chars = {
         ["Nixie-Server"] = { class = "MAGE", money = 106539 },
-        ["Richard-Server"] = { class = "SHAMAN", money = 90000 },
+        ["Richard-Server"] = { class = "SHAMAN", money = 7257 },
     },
 }
 
@@ -66,13 +66,21 @@ for _, locale in ipairs({ "ruRU", "enUS" }) do
     assert(loadfile("altinventory/Core.lua"))("AltInventory", ns)
     assert(loadfile("altinventory/UI/MinimapButton.lua"))("AltInventory", ns)
     local list, total = ns.GoldList()
-    assert(#list == 2 and total == 196539 and list[1].class == "MAGE")
+    assert(#list == 2 and total == 113796 and list[1].class == "MAGE")
     assert(ns.MoneyText(106539, 1):find("10|TInterface", 1, true))
     assert(not ns.MoneyText(106539, 1):find("SilverIcon", 1, true))
     assert(ns.MoneyText(106539, 2):find("65|TInterface\\MoneyFrame\\UI-SilverIcon", 1, true))
     assert(not ns.MoneyText(106539, 2):find("CopperIcon", 1, true))
     assert(ns.MoneyText(106539, 3):find("39|TInterface\\MoneyFrame\\UI-CopperIcon", 1, true))
-    assert(ns.MoneyText(39, 3):find("0|TInterface\\MoneyFrame\\UI-GoldIcon", 1, true))
+    local silverIcon = "|TInterface\\MoneyFrame\\UI-SilverIcon:13:13:2:0|t"
+    local copperIcon = "|TInterface\\MoneyFrame\\UI-CopperIcon:13:13:2:0|t"
+    local smallBalance = "72" .. silverIcon .. " 57" .. copperIcon
+    assert(ns.MoneyText(7257, 3) == smallBalance)
+    assert(ns.MoneyText(39, 3) == "39" .. copperIcon)
+    assert(ns.MoneyText(7257, 2) == "72" .. silverIcon)
+    assert(ns.MoneyText(39, 2) == "<1" .. silverIcon)
+    assert(ns.MoneyText(7257, 1):match("^<1|T.*GoldIcon"))
+    assert(ns.MoneyText(0, 3) == "0")
 
     ContainerFrame1MoneyFrame = Frame()
     ContainerFrame1MoneyFrameGoldButton = Frame()
@@ -102,6 +110,9 @@ for _, locale in ipairs({ "ruRU", "enUS" }) do
     assert(GameTooltip.lines[2][1]:find("UI-CharacterCreate-Classes", 1, true))
     assert(GameTooltip.lines[2][2]:find("39|TInterface\\MoneyFrame\\UI-CopperIcon", 1, true))
     assert(GameTooltip.lines[1][1] == (locale == "ruRU" and "Всего" or "Total"))
+    assert(GameTooltip.lines[3][2] == smallBalance)
+    AltInventory_OnAddonCompartmentEnter(nil, UIParent)
+    assert(GameTooltip.lines[3][2] == smallBalance)
     AltInventoryDB.moneyTooltip.precision = 2
     ContainerFrame1MoneyFrameSilverButton.OnEnter(ContainerFrame1MoneyFrameSilverButton)
     assert(not GameTooltip.lines[2][2]:find("CopperIcon", 1, true))

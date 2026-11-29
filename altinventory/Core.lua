@@ -479,15 +479,25 @@ function ns.MoneyText(copper, precision)
     local gold = math.floor(copper / 10000)
     local silver = math.floor(copper / 100) % 100
     local bronze = copper % 100
-    local goldText = BreakUpLargeNumbers and BreakUpLargeNumbers(gold) or tostring(gold)
-    local result = goldText .. "|TInterface\\MoneyFrame\\UI-GoldIcon:13:13:2:0|t"
-    if precision >= 2 then
-        result = result .. " " .. silver .. "|TInterface\\MoneyFrame\\UI-SilverIcon:13:13:2:0|t"
+    if copper == 0 then return "0" end
+    local goldIcon = "|TInterface\\MoneyFrame\\UI-GoldIcon:13:13:2:0|t"
+    local silverIcon = "|TInterface\\MoneyFrame\\UI-SilverIcon:13:13:2:0|t"
+    local parts = {}
+    if gold > 0 then
+        local text = BreakUpLargeNumbers and BreakUpLargeNumbers(gold) or tostring(gold)
+        parts[#parts + 1] = text .. goldIcon
+    elseif precision < 2 then
+        return "<1" .. goldIcon
+    end
+    if precision >= 2 and (gold > 0 or silver > 0) then
+        parts[#parts + 1] = silver .. silverIcon
+    elseif precision >= 2 and precision < 3 then
+        return "<1" .. silverIcon
     end
     if precision >= 3 then
-        result = result .. " " .. bronze .. "|TInterface\\MoneyFrame\\UI-CopperIcon:13:13:2:0|t"
+        parts[#parts + 1] = bronze .. "|TInterface\\MoneyFrame\\UI-CopperIcon:13:13:2:0|t"
     end
-    return result
+    return table.concat(parts, " ")
 end
 
 function ns.WarbandMoney()
