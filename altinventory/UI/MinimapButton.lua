@@ -230,22 +230,24 @@ local function ShowBagMoney(owner)
     GameTooltip:Show()
 end
 
+local function HookMoneyTarget(target)
+    if not target or hookedMoney[target] then return end
+    target:HookScript("OnEnter", ShowBagMoney)
+    target:HookScript("OnLeave", function(self)
+        if GameTooltip:GetOwner() == self then GameTooltip:Hide() end
+    end)
+    hookedMoney[target] = true
+end
+
 function Button:HookBagMoney()
-    for _, name in ipairs({ "ContainerFrame1MoneyFrame", "ContainerFrameCombinedBagsMoneyFrame" }) do
-        local moneyFrame = _G[name]
+    for _, name in ipairs({ "ContainerFrame1", "ContainerFrameCombinedBags" }) do
+        local bag = _G[name]
+        local legacyName = name .. "MoneyFrame"
+        local moneyFrame = (bag and bag.MoneyFrame) or _G[legacyName]
         if moneyFrame then
-            local targets = { moneyFrame }
+            HookMoneyTarget(moneyFrame)
             for _, suffix in ipairs({ "GoldButton", "SilverButton", "CopperButton" }) do
-                if _G[name .. suffix] then targets[#targets + 1] = _G[name .. suffix] end
-            end
-            for _, target in ipairs(targets) do
-                if target and not hookedMoney[target] then
-                    hookedMoney[target] = true
-                    target:HookScript("OnEnter", ShowBagMoney)
-                    target:HookScript("OnLeave", function(self)
-                        if GameTooltip:GetOwner() == self then GameTooltip:Hide() end
-                    end)
-                end
+                HookMoneyTarget(moneyFrame[suffix] or _G[legacyName .. suffix])
             end
         end
     end

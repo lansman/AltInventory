@@ -13,12 +13,11 @@ AltInventoryDB = {
 }
 
 local function Frame()
-    return { HookScript = function(self, script, fn) self[script] = fn end }
+    return { HookScript = function(self, script, fn)
+        assert(not self[script], "duplicate hook: " .. script)
+        self[script] = fn
+    end }
 end
-ContainerFrame1MoneyFrame = Frame()
-ContainerFrame1MoneyFrameGoldButton = Frame()
-ContainerFrame1MoneyFrameSilverButton = Frame()
-ContainerFrame1MoneyFrameCopperButton = Frame()
 GameTooltip = {
     SetOwner = function(self, owner) self.owner, self.lines = owner, {} end,
     GetOwner = function(self) return self.owner end,
@@ -75,7 +74,28 @@ for _, locale in ipairs({ "ruRU", "enUS" }) do
     assert(ns.MoneyText(106539, 3):find("39|TInterface\\MoneyFrame\\UI-CopperIcon", 1, true))
     assert(ns.MoneyText(39, 3):find("0|TInterface\\MoneyFrame\\UI-GoldIcon", 1, true))
 
+    ContainerFrame1MoneyFrame = Frame()
+    ContainerFrame1MoneyFrameGoldButton = Frame()
+    ContainerFrame1MoneyFrameSilverButton = Frame()
+    ContainerFrame1MoneyFrameCopperButton = Frame()
+    ContainerFrameCombinedBags = nil
     ns.MinimapButton:HookBagMoney()
+    -- The combined backpack uses an anonymous MoneyFrame and parent keys.
+    local combined = Frame()
+    for _, key in ipairs({ "GoldButton", "SilverButton", "CopperButton" }) do combined[key] = Frame() end
+    ContainerFrameCombinedBags = { MoneyFrame = combined }
+    ns.MinimapButton:HookBagMoney()
+    ns.MinimapButton:HookBagMoney()
+    for _, target in ipairs({ combined, combined.GoldButton, combined.SilverButton, combined.CopperButton }) do
+        target:OnEnter()
+        assert(GameTooltip.owner == target and GameTooltip.shown and #GameTooltip.lines == 3)
+        target:OnLeave()
+        assert(not GameTooltip.shown)
+    end
+    combined.GoldButton:OnEnter()
+    combined.SilverButton:OnEnter()
+    combined.GoldButton:OnLeave()
+    assert(GameTooltip.shown and GameTooltip.owner == combined.SilverButton)
     ContainerFrame1MoneyFrameGoldButton.OnEnter(ContainerFrame1MoneyFrameGoldButton)
     assert(GameTooltip.shown and #GameTooltip.lines == 3)
     assert(GameTooltip.lines[2][1]:find("<mage>Nixie", 1, true))
